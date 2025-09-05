@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+  app:
+    container_name: apna-college-backend
+    build:
+      context: ./Apna-college-app
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgres://kartik:kartik@db:5432/my_db
+      NODE_ENV: production
+      PORT: 3000
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+    networks:
+      - app-network
+    volumes:
+      - .:/app
+    command: >
+      sh -c "npm ci --omit=dev &&
+             npx prisma generate &&
+             npm run seed &&
+             npx prisma migrate deploy &&
+             npm start"
+
+  db:
+    image: postgres:latest
+    restart: always
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: kartik
+      POSTGRES_USER: kartik
+      POSTGRES_DB: my_db
+    ports:
+      - "5432:5432"
+    networks:
+      - app-network
+
+  frontend:
+    container_name: apna-college-frontend
+    build:
+      context: ./Apna-college-frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    networks:
+      - app-network
+    environment:
+      VITE_API_URL: http://app:3000
+
+volumes:
+  db-data:
+
+networks:
+  app-network:

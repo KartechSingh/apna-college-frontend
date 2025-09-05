@@ -212,7 +212,7 @@ const LearningDashboard = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    window.location.href = "/login";
+    window.location.href = "/";
   };
 
   useEffect(() => {
